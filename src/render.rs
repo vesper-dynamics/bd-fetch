@@ -1,19 +1,8 @@
 //! Stateless human presentation, separate from collectors and JSON.
 use crate::{Section, Snapshot};
 use bd_theme::Theme;
-use std::fmt::Write;
+mod layout;
 
-const LOGO: [&str; 9] = [
-    "     /\\    /\\ ",
-    "    /  \\__/  \\",
-    "   /  ◉    ◉  \\",
-    "  /      ▾     \\",
-    "  \\   \\___/   /",
-    "   \\__     __/",
-    "      /___\\",
-    "   BABY DRAGON",
-    "      bdfetch",
-];
 fn value(v: Option<&str>) -> &str {
     v.unwrap_or("Unavailable")
 }
@@ -64,17 +53,33 @@ fn accent(s: &str, theme: Theme, color: bool) -> String {
 
 /// Format a compact or detailed snapshot. No color unless explicitly enabled.
 pub fn text(report: &Snapshot, detail: bool, theme: Theme, color: bool, logo: bool) -> String {
+    text_for_width(report, detail, theme, color, logo, None, false)
+}
+
+/// Render the full or compact distro logo at the available terminal width.
+pub fn text_for_width(
+    report: &Snapshot,
+    detail: bool,
+    theme: Theme,
+    color: bool,
+    logo: bool,
+    columns: Option<usize>,
+    dragon: bool,
+) -> String {
     let mut rows: Vec<(&str, String)> = vec![];
     let requested = |section| report.collected.contains(&section);
     if let Some(s) = &report.system {
         rows.push((
             "OS",
-            format!("{} · {}", value(s.distribution.as_deref()), s.architecture),
+            format!("{} {}", value(s.distribution.as_deref()), s.architecture),
         ));
-        rows.push(("Kernel", value(s.kernel.as_deref()).into()));
+        if let Some(board) = s.board_model.as_deref() {
+            rows.push(("Host", board.into()));
+        }
+        rows.push(("Kernel", format!("Linux {}", value(s.kernel.as_deref()))));
         if let Some(desktop) = s.desktop.as_deref().or(s.session_type.as_deref()) {
             rows.push((
-                "Desktop",
+                "DE",
                 format!(
                     "{}{}",
                     desktop,
@@ -230,7 +235,7 @@ pub fn text(report: &Snapshot, detail: bool, theme: Theme, color: bool, logo: bo
     }
     if let Some(s) = &report.storage {
         rows.push((
-            "Root",
+            "Disk (/)",
             format!(
                 "{} · {}",
                 value(s.filesystem.as_deref()),
@@ -238,25 +243,44 @@ pub fn text(report: &Snapshot, detail: bool, theme: Theme, color: bool, logo: bo
             ),
         ));
         if detail {
-            rows.push(("Root avail.", bytes(s.available_bytes)));
+            rows.push(("Available (/)", bytes(s.available_bytes)));
         }
     } else if requested(Section::Storage) {
-        rows.push(("Root", "Unavailable".into()));
+        rows.push(("Disk (/)", "Unavailable".into()));
     }
-    let mut out = String::new();
-    for index in 0..rows.len().max(if logo { LOGO.len() } else { 0 }) {
-        if logo {
-            let art = LOGO.get(index).copied().unwrap_or("");
-            let _ = write!(out, "{}   ", accent(&format!("{art:16}"), theme, color));
-        }
-        if let Some((label, data)) = rows.get(index) {
-            let _ = write!(
-                out,
-                "{} {data}",
-                accent(&format!("{label:12}"), theme, color)
-            );
-        }
-        out.push('\n');
-    }
-    out
+    let title = report
+        .system
+        .as_ref()
+        .and_then(|s| s.distribution.as_deref())
+        .unwrap_or("bdfetch");
+    let id = report
+        .system
+        .as_ref()
+        .and_then(|s| s.distribution_id.as_deref())
+        .unwrap_or("");
+    // Stable groups follow the familiar fetch sequence, preserving individual GPU rows.
+    rows.sort_by_key(|(key, _)| match *key {
+        "OS" => 0,
+        "Host" | "Board" | "Firmware" | "Boot" => 1,
+        "Kernel" => 2,
+        "Uptime" | "Load" => 3,
+        "DE" => 4,
+        "Display" | "Modes" => 5,
+        "CPU" | "Topology" | "Sockets" | "CPU max" => 6,
+        "GPU" | "VRAM" | "GPU busy" | "GPU temp" => 7,
+        "Memory" | "Available" | "Swap" => 8,
+        _ => 9,
+    });
+    layout::compose(
+        &rows,
+        title,
+        id,
+        layout::Appearance {
+            theme,
+            color,
+            logo,
+            columns,
+            dragon,
+        },
+    )
 }

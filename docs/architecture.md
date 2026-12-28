@@ -10,7 +10,9 @@
   arrays mean none observed, null means directory unavailable or not selected.
   The snapshot is local and not atomic across all devices.
 - `src/render.rs`: stateless human presentation; default compact view, optional
-  detail, semantic accent drawn from bd-theme. No terminal escape bytes in
+  detail, semantic accent drawn from bd-theme. `src/render/layout.rs` owns
+  static distro artwork, adaptive side-by-side layout, terminal swatches and
+  line wrapping. No terminal escape bytes in
   collected fields or JSON.
 - `src/main.rs`: bd-cli's typed argument builder and output; help/discovery
   return before sampling. Shared settings read only when rendering text.

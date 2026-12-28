@@ -5,6 +5,7 @@ use serde::Serialize;
 #[derive(Debug, Serialize)]
 pub struct System {
     pub distribution: Option<String>,
+    pub distribution_id: Option<String>,
     pub kernel: Option<String>,
     pub architecture: &'static str,
     pub uptime_seconds: Option<u64>,
@@ -17,35 +18,38 @@ pub struct System {
     pub uefi_visible: Option<bool>,
 }
 
-fn os_name(text: &str) -> Option<String> {
-    ["PRETTY_NAME", "NAME", "ID"].iter().find_map(|key| {
-        let value = text.lines().find_map(|line| {
-            let (name, value) = line.split_once('=')?;
-            (name == *key).then_some(value.trim())
-        })?;
-        // os-release is data, never shell input. Decode only documented escapes.
-        let value = value
-            .strip_prefix('"')
-            .and_then(|v| v.strip_suffix('"'))
-            .or_else(|| value.strip_prefix('\'').and_then(|v| v.strip_suffix('\'')))
-            .unwrap_or(value);
-        let mut result = String::new();
-        let mut chars = value.chars().peekable();
-        while let Some(c) = chars.next() {
-            if c == '\\'
-                && chars
-                    .peek()
-                    .is_some_and(|c| matches!(*c, '\\' | '"' | '\'' | '$' | '`'))
-            {
-                if let Some(c) = chars.next() {
-                    result.push(c);
-                }
-            } else {
+fn os_value(text: &str, key: &str) -> Option<String> {
+    let value = text.lines().find_map(|line| {
+        let (name, value) = line.split_once('=')?;
+        (name == key).then_some(value.trim())
+    })?;
+    // os-release is data, never shell input. Decode only documented escapes.
+    let value = value
+        .strip_prefix('"')
+        .and_then(|v| v.strip_suffix('"'))
+        .or_else(|| value.strip_prefix('\'').and_then(|v| v.strip_suffix('\'')))
+        .unwrap_or(value);
+    let mut result = String::new();
+    let mut chars = value.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\\'
+            && chars
+                .peek()
+                .is_some_and(|c| matches!(*c, '\\' | '"' | '\'' | '$' | '`'))
+        {
+            if let Some(c) = chars.next() {
                 result.push(c);
             }
+        } else {
+            result.push(c);
         }
-        clean(&result)
-    })
+    }
+    clean(&result)
+}
+fn os_name(text: &str) -> Option<String> {
+    ["PRETTY_NAME", "NAME", "ID"]
+        .iter()
+        .find_map(|key| os_value(text, key))
 }
 
 pub(crate) fn collect(source: &Source, desktop: Option<&str>, session: Option<&str>) -> System {
@@ -69,6 +73,7 @@ pub(crate) fn collect(source: &Source, desktop: Option<&str>, session: Option<&s
     });
     System {
         distribution: release.as_deref().and_then(os_name),
+        distribution_id: release.as_deref().and_then(|text| os_value(text, "ID")),
         kernel: source.text("proc/sys/kernel/osrelease"),
         architecture: std::env::consts::ARCH,
         uptime_seconds,

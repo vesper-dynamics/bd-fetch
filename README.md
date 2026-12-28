@@ -28,26 +28,37 @@ cargo build --release --locked
 ./target/release/bdfetch --describe
 ```
 
-Example (synthetic data):
+Default terminal presentation uses the familiar Fastfetch layout: detected
+distribution ASCII art on the left, title, separator, colored key/value rows,
+and terminal color swatches on the right. Large and small logos adapt to the
+terminal width; very narrow terminals show text only. The title deliberately
+shows the distribution instead of exposing a username/hostname.
+
+Example (synthetic data, narrow text-only view):
 
 ```text
-OS           Fixture Linux · x86_64
-Kernel       6.0-test
-Desktop      BabyDragon (wayland)
-Uptime       1d 01h 01m
-CPU          Fixture CPU
-Topology     8 cores / 16 logical
-Memory       9.0 GiB / 32.0 GiB (28%)
-GPU          Fixture GPU · amdgpu
-VRAM         1.0 GiB / 24.0 GiB (4%)
-Display      card0-DP-1 · 3440x1440 (advertised)
-Root         btrfs · 80.0 GiB / 256.0 GiB (31%)
+Fixture Linux
+-------------
+OS: Fixture Linux x86_64
+Host: Fixture board
+Kernel: Linux 6.0-test
+Uptime: 1d 01h 01m
+DE: BabyDragon (wayland)
+Display: card0-DP-1 · 3440x1440 (advertised)
+CPU: Fixture CPU
+Topology: 8 cores / 16 logical
+GPU: Fixture GPU · amdgpu
+VRAM: 1.0 GiB / 24.0 GiB (4%)
+Memory: 9.0 GiB / 32.0 GiB (28%)
+Disk (/): btrfs · 80.0 GiB / 256.0 GiB (31%)
 ```
 
-The terminal view follows the current shared Baby Dragon theme via **read-only**
-settings. Try `--theme matrix`, `--theme mono`, `--no-logo`, or
-`--color never`. The logo and color default to automatic terminal detection
-and are absent on redirected output. JSON is always undecorated.
+The key colors follow the current shared Baby Dragon theme via **read-only**
+settings. Try `--theme matrix`, `--theme mono`, `--logo-style dragon`,
+`--no-logo`, or `--color never`. Logo and color default to automatic terminal
+detection and are absent on redirected output. JSON is always undecorated.
+The bundled distro ASCII assets are [credited to Fastfetch](assets/logos/README.md)
+under its MIT license; no runtime Fastfetch dependency is needed.
 
 Use `--sections system,cpu,memory,gpu,display,storage` to collect only
 the named categories. `--detail` expands the human view; JSON always includes

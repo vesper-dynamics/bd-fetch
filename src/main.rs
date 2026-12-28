@@ -54,6 +54,13 @@ fn main() -> ExitCode {
                 .default_value("auto"),
         )
         .arg(
+            Arg::new("logo-style")
+                .long("logo-style")
+                .value_parser(["distro", "dragon"])
+                .default_value("distro")
+                .help("Use the OS logo, or the Baby Dragon mark"),
+        )
+        .arg(
             Arg::new("no-logo")
                 .long("no-logo")
                 .action(ArgAction::SetTrue)
@@ -113,18 +120,24 @@ fn main() -> ExitCode {
                 && std::env::var("TERM").as_deref() != Ok("dumb")
         }
     };
+    let columns = rustix::termios::tcgetwinsize(&stdout)
+        .ok()
+        .map(|size| usize::from(size.ws_col))
+        .filter(|&n| n != 0);
     let logo = !matches.get_flag("no-logo")
         && match choice("logo") {
             "always" => true,
             "never" => false,
-            _ => tty && rustix::termios::tcgetwinsize(stdout).is_ok_and(|size| size.ws_col >= 95),
+            _ => tty,
         };
-    output(&render::text(
+    output(&render::text_for_width(
         &report,
         matches.get_flag("detail"),
         theme,
         color,
         logo,
+        columns,
+        choice("logo-style") == "dragon",
     ))
 }
 fn output(value: &str) -> ExitCode {

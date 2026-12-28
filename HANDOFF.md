@@ -1,5 +1,11 @@
 # Development checkpoint · 0.5.0-dev
 
+Classic fetch presentation milestone: large/small distribution logos (credited
+Fastfetch MIT artwork), title/separator, colored key-value rows, width-aware
+wrapping and ANSI palette swatches. Real 80- and 132-column PTY checks passed
+with CachyOS art and all swatches, no overflow. JSON remains undecorated; the
+distribution ID is additive, no identity fields added. Ten tests passed.
+
 Initial Linux snapshot implementation. Nine synthetic/CLI tests passed,
 formatting, Clippy, documentation and optimized build passed. Real local
 release summary reported CPU topology, memory, two DRM cards (including
