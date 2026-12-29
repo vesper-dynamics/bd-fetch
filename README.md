@@ -12,7 +12,13 @@ GPU PCI names and driver data (including AMD VRAM, utilization and temperatures)
 connected DRM outputs and root filesystem capacity. Missing fields remain
 unknown, rather than silently becoming zero.
 
-[Architecture](docs/architecture.md) · [Verification](HANDOFF.md) · [Roadmap](ROADMAP.md)
+[Build & run](#build-and-run) · [Architecture](docs/architecture.md) · [Verification](HANDOFF.md) · [Roadmap](ROADMAP.md) · [Baby Dragon](https://github.com/vesper-dynamics/baby-dragon)
+
+**0.5.0-dev · Linux development build · terminal utility.**
+
+![bd-fetch detailed output showing distribution logo, system data and color swatches](assets/screenshots/main.png)
+
+*Actual terminal output from the production bd-fetch renderer and an explicitly synthetic hardware snapshot. The [fixture example](examples/screenshot_fixture.rs) supplies every value; no host data was collected or displayed. Reproduce the colored output with `cargo run --locked --example screenshot_fixture`.*
 
 ## Build and run
 
