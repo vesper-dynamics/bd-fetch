@@ -1,5 +1,9 @@
 # Development checkpoint · 0.5.0-dev
 
+Vesper Linux (\`ID=vesper\`) now selects a distribution-labelled variation of
+the existing Baby Dragon text mark. Wide, compact and explicit dragon override
+rendering tests pass; no actual host OS identity was changed.
+
 Classic fetch presentation milestone: large/small distribution logos (credited
 Fastfetch MIT artwork), title/separator, colored key-value rows, width-aware
 wrapping and ANSI palette swatches. Real 80- and 132-column PTY checks passed

@@ -117,6 +117,12 @@ pub(super) fn compose(
             small: DRAGON,
             ink: theme.colors().map_or(183, |p| p.accent),
         }
+    } else if id == "vesper" {
+        // Vesper Linux uses the Baby Dragon desktop, with its own distribution label.
+        Art {
+            ink: theme.colors().map_or(183, |p| p.accent),
+            ..art!("vesper", "vesper_small", 183)
+        }
     } else {
         distro(id)
     };
@@ -252,4 +258,28 @@ fn layout_is_width_aware_and_classic() {
     );
     assert!(colored.contains("\x1b[40m   "));
     assert!(colored.contains("\x1b[107m   "));
+}
+
+#[test]
+fn vesper_distribution_uses_its_own_label() {
+    let mut appearance = Appearance {
+        theme: Theme::Vesper,
+        color: false,
+        logo: true,
+        columns: Some(120),
+        dragon: false,
+    };
+    let rows = [("OS", "Vesper Linux (development)".into())];
+    let wide = compose(&rows, "Vesper Linux", "vesper", appearance);
+    assert!(wide.contains("VESPER LINUX"));
+    assert!(!wide.contains("BABY DRAGON"));
+    appearance.columns = Some(60);
+    let compact = compose(&rows, "Vesper Linux", "vesper", appearance);
+    assert!(compact.contains("VESPER LINUX"));
+    assert!(compact.lines().all(|line| width(line) <= 60));
+    appearance.columns = Some(120);
+    appearance.dragon = true;
+    let override_mark = compose(&rows, "Vesper Linux", "vesper", appearance);
+    assert!(override_mark.contains("BABY DRAGON"));
+    assert!(!override_mark.contains("VESPER LINUX"));
 }
