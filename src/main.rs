@@ -1,7 +1,7 @@
 //! Command adapter. Help, discovery and invalid flags never collect hardware.
 use bd_cli::clap::{Arg, ArgAction, Command, builder::PossibleValuesParser};
 use bd_fetch::{Section, render, snapshot};
-use bd_theme::{Theme, settings::ThemeStore};
+use bd_theme::{Theme, no_color, settings::resolve_user_theme};
 use std::{
     io::{self, IsTerminal},
     process::ExitCode,
@@ -103,22 +103,18 @@ fn main() -> ExitCode {
             }
         };
     }
-    let theme = if choice("theme") == "shared" {
-        ThemeStore::user()
-            .and_then(|store| store.read().ok().flatten())
-            .unwrap_or_default()
+    let explicit_theme = if choice("theme") == "shared" {
+        None
     } else {
-        choice("theme").parse::<Theme>().unwrap_or_default()
+        choice("theme").parse::<Theme>().ok()
     };
+    let theme = resolve_user_theme(explicit_theme, false);
     let stdout = io::stdout();
     let tty = stdout.is_terminal();
     let color = match choice("color") {
         "always" => true,
         "never" => false,
-        _ => {
-            tty && std::env::var_os("NO_COLOR").is_none()
-                && std::env::var("TERM").as_deref() != Ok("dumb")
-        }
+        _ => tty && !no_color() && std::env::var("TERM").as_deref() != Ok("dumb"),
     };
     let columns = rustix::termios::tcgetwinsize(&stdout)
         .ok()
