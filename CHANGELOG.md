@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0-dev
+## 0.5.0
 
 - Classic Fastfetch-style large/small distro artwork, adaptive layout,
   key-value rows, title, separator and terminal swatches; no runtime dependency.

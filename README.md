@@ -14,7 +14,7 @@ unknown, rather than silently becoming zero.
 
 [Build & run](#build-and-run) · [Architecture](docs/architecture.md) · [Verification](HANDOFF.md) · [Roadmap](ROADMAP.md) · [Baby Dragon](https://github.com/vesper-dynamics/baby-dragon)
 
-**0.5.0-dev · Linux development build · terminal utility.**
+**0.5.0 · Linux development build · terminal utility.**
 
 ![bd-fetch detailed output showing distribution logo, system data and color swatches](assets/screenshots/main.png)
 
