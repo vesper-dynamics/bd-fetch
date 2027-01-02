@@ -1,6 +1,6 @@
 //! Stateless human presentation, separate from collectors and JSON.
 use crate::{Section, Snapshot};
-use bd_theme::Theme;
+use bd_theme::{Role, Theme};
 mod layout;
 
 fn value(v: Option<&str>) -> &str {
@@ -45,10 +45,10 @@ fn uptime(sec: Option<u64>) -> String {
     })
 }
 fn accent(s: &str, theme: Theme, color: bool) -> String {
-    if color && let Some(p) = theme.colors() {
-        return format!("\x1b[1;38;5;{}m{s}\x1b[0m", p.accent);
+    match theme.ansi_fg(Role::Accent) {
+        cue if color && !cue.is_empty() => format!("{cue}{s}\x1b[0m"),
+        _ => s.into(),
     }
-    s.into()
 }
 
 /// Format a compact or detailed snapshot. No color unless explicitly enabled.
