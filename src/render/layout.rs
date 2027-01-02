@@ -117,11 +117,11 @@ pub(super) fn compose(
             small: DRAGON,
             ink: theme.colors().map_or(183, |p| p.accent),
         }
-    } else if id == "vesper" {
-        // Vesper Linux uses the Baby Dragon desktop, with its own distribution label.
+    } else if id == "knight" {
+        // Knight Linux uses the Baby Dragon desktop, with its own distribution label.
         Art {
             ink: theme.colors().map_or(183, |p| p.accent),
-            ..art!("vesper", "vesper_small", 183)
+            ..art!("knight", "knight_small", 183)
         }
     } else {
         distro(id)
@@ -261,7 +261,7 @@ fn layout_is_width_aware_and_classic() {
 }
 
 #[test]
-fn vesper_distribution_uses_its_own_label() {
+fn knight_distribution_uses_its_own_label() {
     let mut appearance = Appearance {
         theme: Theme::Vesper,
         color: false,
@@ -269,17 +269,17 @@ fn vesper_distribution_uses_its_own_label() {
         columns: Some(120),
         dragon: false,
     };
-    let rows = [("OS", "Vesper Linux (development)".into())];
-    let wide = compose(&rows, "Vesper Linux", "vesper", appearance);
-    assert!(wide.contains("VESPER LINUX"));
+    let rows = [("OS", "Knight Linux (development)".into())];
+    let wide = compose(&rows, "Knight Linux", "knight", appearance);
+    assert!(wide.contains("KNIGHT LINUX"));
     assert!(!wide.contains("BABY DRAGON"));
     appearance.columns = Some(60);
-    let compact = compose(&rows, "Vesper Linux", "vesper", appearance);
-    assert!(compact.contains("VESPER LINUX"));
+    let compact = compose(&rows, "Knight Linux", "knight", appearance);
+    assert!(compact.contains("KNIGHT LINUX"));
     assert!(compact.lines().all(|line| width(line) <= 60));
     appearance.columns = Some(120);
     appearance.dragon = true;
-    let override_mark = compose(&rows, "Vesper Linux", "vesper", appearance);
+    let override_mark = compose(&rows, "Knight Linux", "knight", appearance);
     assert!(override_mark.contains("BABY DRAGON"));
-    assert!(!override_mark.contains("VESPER LINUX"));
+    assert!(!override_mark.contains("KNIGHT LINUX"));
 }

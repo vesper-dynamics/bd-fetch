@@ -7,6 +7,6 @@ without collecting host data. Fastfetch is MIT licensed; the accompanying
 names/marks belong to their respective projects. These text assets are
 compiled into bd-fetch; the Fastfetch executable is not a runtime dependency.
 
-`vesper.txt` and `vesper_small.txt` are local variations of the existing Baby
-Dragon text mark, labelled for Vesper Linux (distribution ID `vesper`).
+`knight.txt` and `knight_small.txt` are local variations of the existing Baby
+Dragon text mark, labelled for Knight Linux (distribution ID `knight`).
 The explicit Baby Dragon mark option remains available.
