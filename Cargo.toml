@@ -8,7 +8,7 @@ description = "Fast, local, privacy-conscious Linux system and hardware summary"
 repository = "https://github.com/vesper-dynamics/bd-fetch"
 
 [dependencies]
-bd-cli = { version = "^0.5.0", path = "../bd-cli" }
+bd-cli = { version = "^0.6.0", path = "../bd-cli" }
 bd-theme = { version = "^0.5.0", path = "../bd-theme", features = ["settings"] }
 rustix = { version = "=1.1.7", features = ["fs", "termios"] }
 serde = { version = "1", features = ["derive"] }
