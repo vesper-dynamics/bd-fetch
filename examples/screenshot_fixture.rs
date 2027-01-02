@@ -72,6 +72,14 @@ fn main() {
     };
     print!(
         "{}",
-        render::text_for_width(&report, true, Theme::Vesper, true, true, Some(110), false)
+        render::text_for_width(
+            &report,
+            true,
+            Theme::PRODUCT_DEFAULT,
+            true,
+            true,
+            Some(110),
+            false
+        )
     );
 }
